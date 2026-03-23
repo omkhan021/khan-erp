@@ -1,0 +1,182 @@
+version: '3.8'
+
+# ============================================================
+# Khan Trader ERP - Docker Compose Stack
+# Services: Oracle XE 21c, Spring Boot API, Next.js Frontend, Nginx
+# ============================================================
+
+services:
+
+  # ----------------------------------------------------------
+  # Oracle Database (XE 21c slim with fast-start image)
+  # ----------------------------------------------------------
+  oracle-db:
+    image: gvenzl/oracle-xe:21-slim-faststart
+    container_name: erp-oracle
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_SYS_PASSWORD:-Oracle1234}
+      ORACLE_DATABASE: XEPDB1
+      APP_USER: ${DB_USERNAME:-erp_user}
+      APP_USER_PASSWORD: ${DB_PASSWORD:-erp_password}
+    ports:
+      - "1521:1521"
+      - "5500:5500"    # Oracle Enterprise Manager Express
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./db/init:/container-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+    restart: unless-stopped
+    networks:
+      - erp-backend-net
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+        reservations:
+          memory: 1g
+
+  # ----------------------------------------------------------
+  # Spring Boot ERP API
+  # ----------------------------------------------------------
+  erp-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        BUILD_DATE: ${BUILD_DATE:-unknown}
+        VCS_REF: ${VCS_REF:-unknown}
+    image: khan-trader/erp-backend:${APP_VERSION:-latest}
+    container_name: erp-backend
+    environment:
+      # Database
+      DB_URL: jdbc:oracle:thin:@oracle-db:1521/XEPDB1
+      DB_USERNAME: ${DB_USERNAME:-erp_user}
+      DB_PASSWORD: ${DB_PASSWORD:-erp_password}
+      DB_SCHEMA: ERP
+      # JWT
+      JWT_SECRET: ${JWT_SECRET:-change-this-in-production-min-32-chars-for-hs256}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400}
+      JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION:-604800}
+      # Application
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-default}
+      SERVER_PORT: 8080
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      # Flyway
+      SPRING_FLYWAY_ENABLED: "true"
+      SPRING_FLYWAY_SCHEMAS: ERP
+      # Logging
+      LOGGING_LEVEL_ROOT: ${LOG_LEVEL:-INFO}
+      LOGGING_LEVEL_COM_KHANTRADER: ${APP_LOG_LEVEL:-DEBUG}
+    ports:
+      - "8080:8080"
+    depends_on:
+      oracle-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - erp-backend-net
+      - erp-frontend-net
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+        reservations:
+          memory: 512m
+
+  # ----------------------------------------------------------
+  # Next.js Frontend
+  # ----------------------------------------------------------
+  erp-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+    image: khan-trader/erp-frontend:${APP_VERSION:-latest}
+    container_name: erp-frontend
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-change-this-secret-in-production}
+      NODE_ENV: ${NODE_ENV:-production}
+    ports:
+      - "3000:3000"
+    depends_on:
+      erp-backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - erp-frontend-net
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+        reservations:
+          memory: 256m
+
+  # ----------------------------------------------------------
+  # Nginx Reverse Proxy
+  # ----------------------------------------------------------
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: erp-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./nginx/logs:/var/log/nginx
+    depends_on:
+      erp-backend:
+        condition: service_healthy
+      erp-frontend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - erp-frontend-net
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+
+# ============================================================
+# Networks
+# ============================================================
+networks:
+  erp-backend-net:
+    driver: bridge
+    name: erp-backend-net
+  erp-frontend-net:
+    driver: bridge
+    name: erp-frontend-net
+
+# ============================================================
+# Volumes
+# ============================================================
+volumes:
+  oracle-data:
+    driver: local
+    name: erp-oracle-data

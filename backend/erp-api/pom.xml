@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.khantrader</groupId>
+        <artifactId>erp-parent</artifactId>
+        <version>1.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>erp-api</artifactId>
+    <packaging>jar</packaging>
+    <name>Khan Trader ERP - API</name>
+    <description>Main application module that wires all ERP modules together and runs the Spring Boot application</description>
+
+    <dependencies>
+        <!-- Internal ERP modules -->
+        <dependency>
+            <groupId>com.khantrader</groupId>
+            <artifactId>erp-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.khantrader</groupId>
+            <artifactId>erp-auth</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.khantrader</groupId>
+            <artifactId>erp-gl</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.khantrader</groupId>
+            <artifactId>erp-ap</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.khantrader</groupId>
+            <artifactId>erp-ar</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.khantrader</groupId>
+            <artifactId>erp-fa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.khantrader</groupId>
+            <artifactId>erp-mm</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.khantrader</groupId>
+            <artifactId>erp-procurement</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.khantrader</groupId>
+            <artifactId>erp-sales</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.khantrader</groupId>
+            <artifactId>erp-manufacturing</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.khantrader</groupId>
+            <artifactId>erp-hr</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.khantrader</groupId>
+            <artifactId>erp-training</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.khantrader</groupId>
+            <artifactId>erp-reports</artifactId>
+        </dependency>
+
+        <!-- Spring Boot Actuator -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- SpringDoc OpenAPI 3 / Swagger UI -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.3.0</version>
+        </dependency>
+
+        <!-- Flyway Oracle -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-oracle</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Test -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Spring Boot Plugin — only active in erp-api -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,62 @@
+# Production profile overrides for Khan Trader ERP
+# These settings override application.yml when spring.profiles.active=prod
+
+spring:
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+  datasource:
+    hikari:
+      pool-name: ErpHikariPool-Prod
+      maximum-pool-size: 50
+      minimum-idle: 10
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      leak-detection-threshold: 30000
+
+  flyway:
+    out-of-order: false
+    validate-on-migrate: true
+
+  # Disable developer tools and detailed error info in production
+  mvc:
+    throw-exception-if-no-handler-found: false
+
+server:
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Restrict actuator exposure in production
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: never
+
+logging:
+  level:
+    com.khantrader: WARN
+    org.springframework.security: ERROR
+    org.springframework.web: ERROR
+    org.hibernate.SQL: ERROR
+    org.hibernate.type.descriptor.sql: ERROR
+    org.flywaydb: WARN
+    root: WARN
+  file:
+    name: /var/log/khan-trader-erp/application.log
+  logback:
+    rollingpolicy:
+      max-file-size: 50MB
+      max-history: 30
+      total-size-cap: 1GB

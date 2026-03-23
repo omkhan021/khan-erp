@@ -1,0 +1,189 @@
+# ============================================================
+# Khan Trader ERP - .gitignore
+# Java/Maven + Node/Next.js + IntelliJ + VSCode + secrets
+# ============================================================
+
+# ============================================================
+# SECRETS & CREDENTIALS (NEVER commit these)
+# ============================================================
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*.truststore
+wallet/
+**/wallet/
+**/cwallet.sso
+**/ewallet.p12
+**/keystore.jks
+**/tnsnames.ora
+**/sqlnet.ora
+
+# ============================================================
+# Java / Maven
+# ============================================================
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+
+# Maven wrapper (keep .mvn directory but ignore downloaded binaries)
+.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/MavenWrapperDownloader.java
+
+# ============================================================
+# Spring Boot
+# ============================================================
+spring-shell.log
+/logs/
+*.log
+*.log.*
+logs/
+
+# ============================================================
+# Node.js / Next.js / pnpm
+# ============================================================
+node_modules/
+.next/
+.nuxt/
+dist/
+build/
+out/
+.output/
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# pnpm store
+.pnpm-store/
+.pnpm-lock.yaml
+
+# Yarn
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# ESLint / Prettier cache
+.eslintcache
+.prettiercache
+
+# ============================================================
+# IDE - IntelliJ IDEA / WebStorm
+# ============================================================
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+.idea_modules/
+
+# ============================================================
+# IDE - Visual Studio Code
+# ============================================================
+.vscode/
+!.vscode/settings.json.example
+!.vscode/extensions.json
+*.code-workspace
+.history/
+
+# ============================================================
+# IDE - Eclipse
+# ============================================================
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+
+# ============================================================
+# Docker
+# ============================================================
+nginx/ssl/
+nginx/logs/
+oracle-data/
+
+# ============================================================
+# macOS
+# ============================================================
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# ============================================================
+# Windows
+# ============================================================
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# ============================================================
+# Linux
+# ============================================================
+*~
+.fuse_hidden*
+.nfs*
+
+# ============================================================
+# Testing
+# ============================================================
+/coverage/
+*.lcov
+.nyc_output/
+test-results/
+surefire-reports/
+
+# ============================================================
+# Misc
+# ============================================================
+*.orig
+*.rej
+*.patch
+*.diff
+
+# Local Flyway config overrides
+flyway.conf
+
+# JRebel
+rebel.xml
+rebel-remote.xml
+
+# SonarQube
+.sonar/
+sonar-project.properties.local
